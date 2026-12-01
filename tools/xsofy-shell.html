@@ -5,9 +5,13 @@
      font here; in particular the Runic-block glyphs (U+16A0-16FF) get the
      Fairfax HD rune face (inlined below, OFL — no external request) instead of
      the platform's proportional fallback. -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.min.css">
-<script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.min.js"></script>
+<!-- xterm.js 6 is the first release that honours synchronized output (DEC
+     2026): every frame the game draws is wrapped in it (xsofy.screenfx), and
+     5.x ignored the sequences, so a full repaint landed in pieces as the game
+     wrote it. addon-fit 0.11 is the release paired with xterm 6. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@6.0.0/css/xterm.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@6.0.0/lib/xterm.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.11.0/lib/addon-fit.min.js"></script>
 <!-- Terminal font (Fairfax HD, OFL — Kreative Software), inlined as a base64 WOFF2
      so it ships in the bundle: no external request, no CDN, and no COEP crossorigin
      dance under the bundle's require-corp. One face for the whole terminal: xterm
