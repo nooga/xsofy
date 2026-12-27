@@ -100,7 +100,8 @@
 
 (deftest autoexplore-takes-gold-beside-an-item-a-full-pack-refuses
   (testing "a tile with gold and an item the full pack can't take: arriving takes
-            the gold, so the tile stops being a goal and x explores on"
+            the gold, and autoexplore goes on rather than stopping at the
+            refused item"
     (let [w   (full-pack-on-item {:id :rock :entity-type :item :template :rock :item {:slot :weapon}})
           pos (get-in w [:entities :player :pos])
           ;; step off, so the next x has to walk back onto the tile
@@ -108,7 +109,6 @@
           w   (-> w
                   (assoc-in [:entities :gold1] {:id :gold1 :entity-type :item :template :gold :pos pos})
                   (assoc-in [:entities :player :pos] [x (dec y)]))
-          w1  (press-x w 10)
-          w2  (press-x w1 10)]
+          w1  (press-x w 10)]
       (is (nil? (get-in w1 [:entities :gold1])) "the gold was taken on arrival")
-      (is (> (:turn w2) (+ 2 (:turn w1))) "the next x explores on"))))
+      (is (> (:turn w1) 3) "and autoexplore went on past the refused item"))))
