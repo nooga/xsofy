@@ -561,14 +561,26 @@
           (log-msg world "Can't find a path.")))
       (log-msg world "You haven't seen any stairs yet."))))
 
+(defn- takes-on-arrival?
+  "Whether walking onto `item` picks it up (do-pickup): gold and runestones
+   always, anything else when the pack has room or a stack to join it."
+  [world item]
+  (or (not (ent/inventory-full? world :player))
+      (contains? #{:gold :runestone} (:template item))
+      (some? (ent/pickup-item world (:id item) :player))))
+
 (defn autoexplore-step [world]
   (doseq [[k v] (or (:entities world) {})]
     (when-not (map? v)
       (dbg/log "BAD ENTITY:" k "=" v)))
   (let [memory (or (:memory world) {})
         ents (vec (filter (fn [e] (and (some? e) (map? e))) (vals (or (:entities world) {}))))
+        ;; Only items it could take: with a full pack, an item it can't
+        ;; would stay the nearest goal, so each x stepped off it and back on
+        ;; and stopped at "Your inventory is full." without exploring.
         floor-items (set (reduce (fn [acc e]
-                                   (if (and (:pos e) (= :item (:entity-type e)))
+                                   (if (and (:pos e) (= :item (:entity-type e))
+                                            (takes-on-arrival? world e))
                                      (conj acc (:pos e))
                                      acc))
                                  [] ents))
