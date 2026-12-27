@@ -65,9 +65,13 @@
         (and (:resting new-world) (>= hp max-hp))
         (-> new-world (dissoc :resting) (world/log-msg "You finish resting."))
         run-blocked (dissoc new-world :running-dir :autoexploring :auto-target)
+        ;; Autoexplore only heads for items it can take (world/autoexplore-
+        ;; step), so a refused one is one it crossed on the way: the message
+        ;; says so and it explores on. A run or a travel stops as before.
         (:inventory-full new-world)
-        (-> new-world
-            (dissoc :autoexploring :auto-target :inventory-full))
+        (if (:autoexploring new-world)
+          (dissoc new-world :inventory-full)
+          (dissoc new-world :autoexploring :auto-target :inventory-full))
         :else new-world))
     new-world))
 
