@@ -1381,9 +1381,18 @@
 ;; --- Player Action ---
 
 (defn do-pickup [w pos]
+  ;; An item the pack refuses is passed over, not the end of the pickup: the
+  ;; gold or the runestone beside it is still taken, so autoexplore, which
+  ;; heads for a tile because of them, doesn't find them still there.
   (loop [w w
-         items (vec (ent/items-at w pos))]
-    (if (empty? items) w
+         items (vec (ent/items-at w pos))
+         refused false]
+    (if (empty? items)
+      (if refused
+        (-> w
+            (log-msg "Your inventory is full.")
+            (assoc :inventory-full true))
+        w)
       (let [item (first items)
             iname (or (:item-name item)
                       (name (or (:template item) (:id item))))]
@@ -1392,17 +1401,15 @@
                      (update :gold #(+ (or % 0) 1))
                      (ent/remove-entity (:id item))
                      (log-msg "You pick up gold."))
-                 (rest items))
+                 (rest items) refused)
           (if (= :runestone (:template item))
             (recur (consume-runestone w item)
-                   (rest items))
+                   (rest items) refused)
           (let [result (ent/pickup-item w (:id item) :player)]
             (if result
               (recur (log-msg result (str "You pick up the " iname "."))
-                     (rest items))
-              (-> w
-                  (log-msg "Your inventory is full.")
-                  (assoc :inventory-full true))))))))))
+                     (rest items) refused)
+              (recur w (rest items) true)))))))))
 
 ;; --- Ranged Player Action ---
 

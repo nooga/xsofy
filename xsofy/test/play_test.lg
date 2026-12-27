@@ -97,3 +97,18 @@
       (is (> (:turn w') 2) "kept exploring past the item")
       (is (not= "Your inventory is full." (let [m (peek (:log w'))] (if (map? m) (:msg m) m)))
           "did not stop at a full pack"))))
+
+(deftest autoexplore-takes-gold-beside-an-item-a-full-pack-refuses
+  (testing "a tile with gold and an item the full pack can't take: arriving takes
+            the gold, so the tile stops being a goal and x explores on"
+    (let [w   (full-pack-on-item {:id :rock :entity-type :item :template :rock :item {:slot :weapon}})
+          pos (get-in w [:entities :player :pos])
+          ;; step off, so the next x has to walk back onto the tile
+          [x y] pos
+          w   (-> w
+                  (assoc-in [:entities :gold1] {:id :gold1 :entity-type :item :template :gold :pos pos})
+                  (assoc-in [:entities :player :pos] [x (dec y)]))
+          w1  (press-x w 10)
+          w2  (press-x w1 10)]
+      (is (nil? (get-in w1 [:entities :gold1])) "the gold was taken on arrival")
+      (is (> (:turn w2) (+ 2 (:turn w1))) "the next x explores on"))))
