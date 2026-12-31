@@ -10,3 +10,19 @@
 (deftest boot-seed-defaults-to-an-integer
   (testing "unbound, no env → a random integer (still usable)"
     (is (integer? (seed/boot-seed)))))
+
+(deftest parse-seed-reads-decimal-integers
+  (testing "a plain or signed integer is the seed"
+    (is (= 800 (seed/parse-seed "800")))
+    (is (= -5 (seed/parse-seed "-5"))))
+  (testing "a leading zero is decimal padding, not octal"
+    (is (= 800 (seed/parse-seed "0800")))
+    (is (= 777 (seed/parse-seed "0777")))
+    (is (= 9 (seed/parse-seed "09"))))
+  (testing "anything else is no seed, so boot falls through to random"
+    (is (nil? (seed/parse-seed nil)))
+    (is (nil? (seed/parse-seed "")))
+    (is (nil? (seed/parse-seed "foo")))
+    (is (nil? (seed/parse-seed "12.5")))
+    (is (nil? (seed/parse-seed "0x1F")))
+    (is (nil? (seed/parse-seed "12N")))))
