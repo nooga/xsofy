@@ -17,15 +17,19 @@
   (or (js/url-param url-key)
       (os/getenv env-key)))
 
+(defn parse-seed
+  "The seed a boot param names, or nil. A seed is a decimal integer, so the
+   string is parsed as one and not read as code: the reader takes a leading
+   zero as octal (0777 is 511) and, from let-go 1.14, throws on 0800."
+  [s]
+  (when s (parse-long s)))
+
 (defn boot-seed []
   (or *boot-seed*
       ;; Validate at the boundary: a malformed seed (e.g. ?seed=foo / 12.5 /
-      ;; empty) reads as a symbol/float/nil; only accept an integer, else fall
-      ;; through to random rather than surfacing the failure later in the chain.
-      (let [s (boot-param "seed" "XSOFY_SEED")]
-        (when (and s (> (count s) 0))
-          (let [n (read-string s)]
-            (when (integer? n) n))))
+      ;; empty) is not an integer; fall through to random rather than
+      ;; surfacing the failure later in the chain.
+      (parse-seed (boot-param "seed" "XSOFY_SEED"))
       (rand-int 1000000000)))
 
 (def ^:dynamic *boot-replay* nil)
