@@ -273,8 +273,8 @@
 
 ;; While a floor is built under the descent screen, generation hands the
 ;; thread back this often. Under Go wasm nothing else runs until it does:
-;; not the animation, not the audio pump. The audio lane measured (sleep 1)
-;; between chunks of up to ~45 ms keeping its 120 ms queue fed.
+;; not the animation, and not anything else the page is doing on this thread.
+;; The yield is (sleep 1) because (sleep 0) does not hand the thread over there.
 (def descent-work-chunk-ms 30)
 (def descent-yield-ms 1)
 
