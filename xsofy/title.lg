@@ -358,8 +358,3 @@
           (sfx/pause! (long (max 1 (- descent-frame-ms (elapsed-ms @last-frame)))))
           (draw!))
         result))))
-
-(defn show-descending-screen
-  "The descending screen on its own, with nothing to build behind it."
-  [depth scheme]
-  (run-descending-screen depth scheme (fn [] nil)))
